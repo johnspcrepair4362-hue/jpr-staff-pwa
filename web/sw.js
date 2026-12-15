@@ -4,7 +4,7 @@
  * site root and under a subpath such as GitHub Pages /jpr-staff-pwa/.
  * Bump CACHE when a shell file changes so open phones pick up the new files.
  */
-var CACHE = 'jpr-staff-shell-v2';
+var CACHE = 'jpr-staff-shell-v3';
 var RELATIVE = [
   './',
   'index.html',

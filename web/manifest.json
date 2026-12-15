@@ -1,9 +1,9 @@
 {
-  "id": "./",
+  "id": "index.html",
   "name": "JPR Staff",
   "short_name": "JPR Staff",
   "description": "Staff booking for John's PC Repair",
-  "start_url": "./",
+  "start_url": "index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0A2A5C",

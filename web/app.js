@@ -21,7 +21,43 @@
   function $(id) { return document.getElementById(id); }
   function msg(id, text) { var e = $(id); e.textContent = text || ''; e.style.display = text ? 'block' : 'none'; }
   function hide(id, on) { $(id).classList.toggle('hidden', !!on); }
-  function view(name) { hide('sLogin', name !== 'login'); hide('sChange', name !== 'change'); hide('sMain', name !== 'main'); }
+  // A home-screen shortcut hides its toolbar, and the PIN keyboard closes, about a
+  // second after the main screen is shown. Android can leave touch coordinates
+  // shifted after that. Blur the field first, then force a fresh hit-test layer.
+  var resyncGen = 0;
+  function resyncTaps() {
+    var root = document.documentElement;
+    var scroller = document.querySelector('.wrap');
+    root.style.transform = 'translateZ(0)';
+    if (scroller) {
+      var y = scroller.scrollTop;
+      scroller.scrollTop = y + 1;
+      scroller.scrollTop = y;
+    }
+    var wy = window.scrollY;
+    window.scrollTo(0, wy + 1);
+    window.scrollTo(0, wy);
+    requestAnimationFrame(function () { root.style.transform = ''; });
+  }
+  function scheduleTapResync() {
+    var gen = ++resyncGen;
+    [0, 300, 1000].forEach(function (ms) {
+      setTimeout(function () { if (gen === resyncGen) resyncTaps(); }, ms);
+    });
+  }
+  function releaseFocus() {
+    var el = document.activeElement;
+    if (el && el !== document.body && el.blur) el.blur();
+  }
+  function view(name) {
+    releaseFocus();
+    hide('sLogin', name !== 'login');
+    hide('sChange', name !== 'change');
+    hide('sMain', name !== 'main');
+    scheduleTapResync();
+  }
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', scheduleTapResync);
+  window.addEventListener('resize', scheduleTapResync);
   function failText(e) { return ((e && e.message) ? e.message : String(e)).replace(/^Error:\s*/, ''); }
 
   function apiUrl() {
@@ -176,6 +212,7 @@
       $('tech').value = d.user;
       $('date').value = d.today;
       resetAppt();
+      scheduleTapResync();
     }, function (m) {
       if (/set a new PIN/i.test(m)) { showChange(true); return; }
       msg('apErr', m);
