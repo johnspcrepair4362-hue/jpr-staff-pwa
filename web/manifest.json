@@ -1,29 +1,29 @@
 {
-  "id": "index.html",
+  "id": "/jpr-staff-pwa/",
   "name": "JPR Staff",
   "short_name": "JPR Staff",
   "description": "Staff booking for John's PC Repair",
-  "start_url": "index.html",
-  "scope": "./",
+  "start_url": "/jpr-staff-pwa/",
+  "scope": "/jpr-staff-pwa/",
   "display": "standalone",
   "background_color": "#0A2A5C",
   "theme_color": "#0A2A5C",
   "lang": "en",
   "icons": [
     {
-      "src": "icons/icon-192.png",
+      "src": "/jpr-staff-pwa/icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "/jpr-staff-pwa/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-512-maskable.png",
+      "src": "/jpr-staff-pwa/icons/icon-512-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

@@ -21,43 +21,13 @@
   function $(id) { return document.getElementById(id); }
   function msg(id, text) { var e = $(id); e.textContent = text || ''; e.style.display = text ? 'block' : 'none'; }
   function hide(id, on) { $(id).classList.toggle('hidden', !!on); }
-  // A home-screen shortcut hides its toolbar, and the PIN keyboard closes, about a
-  // second after the main screen is shown. Android can leave touch coordinates
-  // shifted after that. Blur the field first, then force a fresh hit-test layer.
-  var resyncGen = 0;
-  function resyncTaps() {
-    var root = document.documentElement;
-    var scroller = document.querySelector('.wrap');
-    root.style.transform = 'translateZ(0)';
-    if (scroller) {
-      var y = scroller.scrollTop;
-      scroller.scrollTop = y + 1;
-      scroller.scrollTop = y;
-    }
-    var wy = window.scrollY;
-    window.scrollTo(0, wy + 1);
-    window.scrollTo(0, wy);
-    requestAnimationFrame(function () { root.style.transform = ''; });
-  }
-  function scheduleTapResync() {
-    var gen = ++resyncGen;
-    [0, 300, 1000].forEach(function (ms) {
-      setTimeout(function () { if (gen === resyncGen) resyncTaps(); }, ms);
-    });
-  }
-  function releaseFocus() {
+  function view(name) {
     var el = document.activeElement;
     if (el && el !== document.body && el.blur) el.blur();
-  }
-  function view(name) {
-    releaseFocus();
     hide('sLogin', name !== 'login');
     hide('sChange', name !== 'change');
     hide('sMain', name !== 'main');
-    scheduleTapResync();
   }
-  if (window.visualViewport) window.visualViewport.addEventListener('resize', scheduleTapResync);
-  window.addEventListener('resize', scheduleTapResync);
   function failText(e) { return ((e && e.message) ? e.message : String(e)).replace(/^Error:\s*/, ''); }
 
   function apiUrl() {
@@ -212,7 +182,6 @@
       $('tech').value = d.user;
       $('date').value = d.today;
       resetAppt();
-      scheduleTapResync();
     }, function (m) {
       if (/set a new PIN/i.test(m)) { showChange(true); return; }
       msg('apErr', m);
@@ -425,6 +394,47 @@
   }
 
   if ('serviceWorker' in navigator) {
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadController) { hadController = true; return; }
+      location.reload();
+    });
     navigator.serviceWorker.register('sw.js').catch(function () {});
   }
+
+  // ?debug=1 draws the finger position so a phone screenshot can show a missed tap.
+  try {
+    if (new URLSearchParams(location.search).get('debug') === '1') {
+      var bar = document.createElement('div');
+      bar.id = 'jprDebug';
+      var dot = document.createElement('div');
+      dot.id = 'jprDebugDot';
+      document.body.appendChild(bar);
+      document.body.appendChild(dot);
+      function debugName(el) {
+        if (!el) return 'none';
+        var name = el.tagName ? el.tagName.toLowerCase() : '?';
+        if (el.id) name += '#' + el.id;
+        return name;
+      }
+      function debugStats() {
+        var vv = window.visualViewport;
+        return 'vv.top ' + (vv ? Math.round(vv.offsetTop) : '-') +
+          ' scale ' + (vv ? vv.scale : '-') +
+          ' scrollY ' + Math.round(window.scrollY);
+      }
+      function debugAt(x, y) {
+        var hit = document.elementFromPoint(x, y);
+        dot.style.display = 'block';
+        dot.style.left = x + 'px';
+        dot.style.top = y + 'px';
+        bar.textContent = 'point ' + debugName(hit) + ' | ' + debugStats();
+      }
+      document.addEventListener('touchstart', function (e) {
+        var t = e.changedTouches && e.changedTouches[0];
+        if (t) debugAt(t.clientX, t.clientY);
+      }, true);
+      bar.textContent = debugStats();
+    }
+  } catch (e) {}
 })();
