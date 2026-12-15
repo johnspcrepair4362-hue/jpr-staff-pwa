@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A2A5C">
+<meta name="application-name" content="JPR Staff">
+<meta name="apple-mobile-web-app-title" content="JPR Staff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="robots" content="noindex">
+<title>JPR Staff</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header><div class="t">JPR Staff</div><div class="w" id="who"></div></header>
+<div class="wrap">
+
+  <div id="sLogin" class="card">
+    <h2>Log in</h2>
+    <label for="userSel">Who are you?</label>
+    <select id="userSel"><option>John</option><option>Ethan</option></select>
+    <label for="pin">PIN</label>
+    <input type="password" id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off">
+    <div class="msg err" id="loginErr"></div>
+    <button class="btn" id="loginBtn" type="button">Log in</button>
+    <div class="hint">First time, or forgot your PIN? Ask John to reset it from the sheet (JPR &gt; Reset staff PIN).</div>
+    <div class="hint">On a phone, open the browser menu and choose Install app to put JPR Staff on the home screen.</div>
+  </div>
+
+  <div id="sChange" class="card hidden">
+    <h2 id="chTitle">Change my PIN</h2>
+    <div class="hint" id="chIntro"></div>
+    <div id="curWrap">
+      <label for="curPin">Current PIN</label>
+      <input type="password" id="curPin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off">
+    </div>
+    <label for="newPin">New PIN (4 to 6 digits)</label>
+    <input type="password" id="newPin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off">
+    <label for="newPin2">New PIN again</label>
+    <input type="password" id="newPin2" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off">
+    <div class="msg err" id="chErr"></div>
+    <button class="btn" id="chBtn" type="button">Save new PIN</button>
+    <button class="btn sec" id="chCancel" type="button">Cancel</button>
+  </div>
+
+  <div id="sMain" class="hidden">
+    <div class="top">
+      <button class="linkbtn" id="chLink" type="button">Change my PIN</button>
+      <button class="linkbtn" id="logoutLink" type="button">Log out</button>
+    </div>
+    <div class="msg ok" id="pinOk"></div>
+    <div class="tabs">
+      <button class="tab on" id="tabAppt" type="button">New appointment</button>
+      <button class="tab" id="tabCust" type="button">New customer</button>
+    </div>
+
+    <div id="pAppt" class="card">
+      <h2>New appointment</h2>
+      <label for="custQ">Customer</label>
+      <input type="text" id="custQ" placeholder="Type a name, phone or C-###" autocomplete="off">
+      <div class="results" id="custResults"></div>
+      <div class="chosen" id="custChosen"></div>
+      <button class="linkbtn" id="newCustLink" type="button">+ Add a new customer instead</button>
+      <div class="box" id="newBox">
+        <b>New customer</b>
+        <label for="nName">Name *</label><input type="text" id="nName" autocomplete="off">
+        <label for="nPhone">Phone</label><input type="tel" id="nPhone">
+        <div class="hint">Email and address for a new customer are under "More details".</div>
+        <button class="linkbtn" id="existingLink" type="button">Never mind, pick an existing customer</button>
+      </div>
+      <div class="row">
+        <div><label for="date">Date *</label><input type="date" id="date"></div>
+        <div><label for="time">Start *</label><input type="time" id="time" value="09:00"></div>
+      </div>
+      <div class="row">
+        <div><label for="tech">Who is doing it *</label><select id="tech"></select></div>
+        <div><label for="service">Service *</label><select id="service"></select></div>
+      </div>
+      <details class="more" id="apMore">
+        <summary>More details <span class="cnt" id="apMoreCnt"></span></summary>
+        <div class="morebody">
+          <label for="minutes">Length</label>
+          <select id="minutes"><option value="30">30 min</option><option value="60" selected>1 hour</option><option value="90">1.5 hours</option>
+            <option value="120">2 hours</option><option value="180">3 hours</option><option value="240">4 hours</option><option value="480">8 hours</option></select>
+          <div id="nMore" class="hidden">
+            <label for="nEmail">New customer email</label><input type="email" id="nEmail">
+            <label for="nAddress">New customer address / city</label><input type="text" id="nAddress">
+          </div>
+          <label for="address">Address</label><input type="text" id="address">
+          <label for="notes">Issue / notes</label><textarea id="notes"></textarea>
+          <label class="inline"><input type="checkbox" id="invite" disabled> Send the customer a calendar invite <span class="hint" id="inviteHint">(needs an email)</span></label>
+          <div class="hint">If Ethan is doing it, he is always sent an invite.</div>
+        </div>
+      </details>
+      <div class="msg warn" id="apWarn"></div>
+      <div class="msg err" id="apErr"></div>
+      <div class="msg ok" id="apOk"></div>
+      <button class="btn" id="apSave" type="button">Create appointment</button>
+      <button class="btn sec hidden" id="apConfirm" type="button">Create anyway</button>
+    </div>
+
+    <div id="pCust" class="card hidden">
+      <h2>New customer</h2>
+      <label for="cName">Name *</label><input type="text" id="cName" autocomplete="off">
+      <label for="cPhone">Phone</label><input type="tel" id="cPhone">
+      <details class="more" id="cuMore">
+        <summary>More details <span class="cnt" id="cuMoreCnt"></span></summary>
+        <div class="morebody">
+          <label for="cEmail">Email</label><input type="email" id="cEmail">
+          <label for="cAddress">Address / city</label><input type="text" id="cAddress">
+          <div class="row">
+            <div><label for="cPref">Preferred contact</label>
+              <select id="cPref"><option></option><option>Phone call</option><option>Text</option><option>Email</option></select></div>
+            <div><label for="cSource">How they found us</label>
+              <select id="cSource"><option></option><option>Google search</option><option>Referral</option><option>Facebook</option><option>Nextdoor</option><option>Returning customer</option><option>Walk-in / flyer</option><option>Other</option></select></div>
+          </div>
+          <label for="cDevices">Devices</label><input type="text" id="cDevices" placeholder="Dell laptop, HP printer">
+          <label for="cNotes">Notes</label><textarea id="cNotes"></textarea>
+        </div>
+      </details>
+      <div class="msg warn" id="cuWarn"></div>
+      <div class="msg err" id="cuErr"></div>
+      <div class="msg ok" id="cuOk"></div>
+      <button class="btn" id="cuSave" type="button">Add customer</button>
+      <button class="btn sec hidden" id="cuForce" type="button">Add anyway</button>
+    </div>
+  </div>
+</div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
