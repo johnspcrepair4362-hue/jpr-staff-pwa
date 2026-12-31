@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book online</title>
+<style>
+  :root { --navy:#0A2A5C; --navy2:#123E7C; --gold:#EFB253; --ink:#1b2433; --muted:#5b6678; --line:#d5dce8; --bg:#ffffff; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color:var(--ink); background:var(--bg); font-size:16px; line-height:1.4; }
+  header { background:#042523; color:#fff; padding:18px 16px; border-bottom:4px solid var(--gold); }
+  header h1 { margin:0; font-size:22px; font-weight:700; }
+  header p { margin:4px 0 0; color:#cfd9ea; font-size:14px; }
+  header .brand { display:flex; align-items:center; gap:12px; }
+  header .logo { width:60px; height:60px; flex:0 0 60px; background:#0A2A5C; border:2px solid var(--gold); border-radius:12px; padding:3px; object-fit:contain; }
+  @media (max-width:420px){ header .logo { width:48px; height:48px; flex-basis:48px; } header h1 { font-size:19px; } }
+  .wrap { max-width:640px; margin:0 auto; padding:14px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:14px; }
+  .card h2 { margin:0 0 10px; font-size:17px; color:var(--navy); }
+  .step { display:inline-block; background:var(--gold); color:var(--navy); border-radius:50%; width:24px; height:24px; text-align:center; line-height:24px; font-size:14px; font-weight:700; margin-right:6px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { border:2px solid var(--navy); background:#fff; color:var(--navy); border-radius:999px; padding:10px 16px; font-size:16px; cursor:pointer; min-height:44px; }
+  .chip:hover { background:#e8eef8; }
+  .chip.on { background:var(--navy); color:#fff; }
+  .chip.on:hover { background:var(--navy2); }
+  .days { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; -webkit-overflow-scrolling:touch; }
+  .day { flex:0 0 auto; min-width:92px; text-align:center; }
+  .slots { display:grid; grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:8px; margin-top:10px; }
+  .slot { border:2px solid var(--navy); background:#fff; color:var(--navy); border-radius:8px; padding:11px 6px; font-size:16px; cursor:pointer; min-height:44px; }
+  .slot:hover { background:#e8eef8; }
+  .slot.on { background:var(--navy); color:#fff; }
+  label { display:block; margin:12px 0 4px; font-weight:600; color:var(--navy); font-size:14px; }
+  input[type=text], input[type=tel], input[type=email], textarea { width:100%; padding:12px; border:1px solid #9fb0cc; border-radius:8px; font-size:16px; font-family:inherit; background:#fff; }
+  textarea { min-height:90px; resize:vertical; }
+  input:focus, textarea:focus { outline:2px solid var(--gold); border-color:var(--navy); }
+  .hint { font-size:13px; color:var(--muted); margin-top:3px; }
+  .btn { display:block; width:100%; margin-top:16px; background:var(--gold); color:var(--navy); border:0; border-radius:8px; padding:15px; font-size:18px; font-weight:700; cursor:pointer; min-height:50px; }
+  .btn:hover { background:#f5c273; }
+  .btn:disabled { opacity:.55; cursor:default; }
+  .err { background:#fde8e8; border:1px solid #e0a0a0; color:#7a1f1f; padding:10px 12px; border-radius:8px; margin-top:12px; display:none; white-space:pre-line; }
+  .note { color:var(--muted); font-size:14px; margin:8px 0 0; }
+  .summary { background:#eef3fb; border-left:4px solid var(--navy); padding:10px 12px; border-radius:6px; margin-top:12px; font-size:15px; display:none; }
+  .hp { position:absolute; left:-10000px; top:auto; width:1px; height:1px; overflow:hidden; }
+  .hidden { display:none; }
+  .done h2 { font-size:22px; }
+  .done .row { display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid var(--line); }
+  .done .row span:first-child { color:var(--muted); }
+  .link { color:var(--navy2); text-decoration:underline; cursor:pointer; background:none; border:0; font-size:15px; padding:0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img class="logo" src="https://johnspcrepair.net/wp-content/uploads/2018/11/John_s_PC_Repair__1__-_John_Nussbaum-removebg-preview-150x150.png" alt="John's PC Repair logo">
+    <div>
+      <h1 id="biz">Book an appointment</h1>
+      <p>Pick a time that works for you. It takes about a minute.</p>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+  <div id="loading" class="card">Loading...</div>
+  <div id="closed" class="card hidden"><h2>Online booking</h2><p id="closedMsg"></p></div>
+
+  <div id="form" class="hidden">
+    <div class="card">
+      <h2><span class="step">1</span>What do you need?</h2>
+      <div class="chips" id="services"></div>
+      <div class="note" id="priceNote" style="margin-top:8px"></div>
+    </div>
+    <div class="card hidden" id="techCard">
+      <h2><span class="step">2</span>Who would you like?</h2>
+      <div class="chips" id="techs"></div>
+    </div>
+    <div class="card hidden" id="timeCard">
+      <h2><span class="step">3</span>Pick a day and time</h2>
+      <div id="slotStatus" class="note"></div>
+      <div class="days" id="days"></div>
+      <div class="slots" id="slots"></div>
+    </div>
+    <div class="card hidden" id="detailCard">
+      <h2><span class="step">4</span>Your details</h2>
+      <div class="summary" id="summary"></div>
+      <label for="name">Your name</label>
+      <input type="text" id="name" autocomplete="name" maxlength="80">
+      <label for="phone">Phone</label>
+      <input type="tel" id="phone" autocomplete="tel" maxlength="20" inputmode="tel">
+      <label for="email">Email <span style="font-weight:400;color:#5b6678">(optional, for a confirmation)</span></label>
+      <input type="email" id="email" autocomplete="email" maxlength="120">
+      <label for="address" id="addrLabel">Address</label>
+      <input type="text" id="address" autocomplete="street-address" maxlength="200">
+      <div class="hint" id="addrHint"></div>
+      <label for="problem">What is going on?</label>
+      <textarea id="problem" maxlength="500" placeholder="For example: laptop will not turn on, or computer is very slow"></textarea>
+      <div class="hint"><span id="count">0</span>/500</div>
+      <div class="hp" aria-hidden="true">
+        <label for="website">Leave this empty</label>
+        <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+      </div>
+      <div class="err" id="err"></div>
+      <button class="btn" id="submit" type="button">Book this appointment</button>
+    </div>
+  </div>
+
+  <div id="done" class="card done hidden">
+    <h2>You are booked!</h2>
+    <div id="doneRows"></div>
+    <p class="note" id="doneNote"></p>
+    <p><button class="link" id="again" type="button">Book another appointment</button></p>
+  </div>
+</div>
+
+<script>
+  // Same booking flow as Public.html. Calls the Apps Script JSON API instead of
+  // google.script.run, and omits credentials so a Google login is never sent.
+  var CONFIG = null, state = { service: '', tech: '', date: '', time: '', timeLabel: '', dateLabel: '' };
+  var loadedAt = Date.now();
+  var slotDays = [];
+  var busy = false;
+  var LIVE_API = 'https://script.google.com/macros/s/AKfycbz70tnqqbDsX3MI9JB7LqYIfUtBuPPt96AwrOJ0cTlAO3HuMiBa1qgU5D75oQ5vudTzdQ/exec';
+
+  function $(id) { return document.getElementById(id); }
+  function show(el, on) { el.classList.toggle('hidden', !on); }
+  function showErr(msg) { var e = $('err'); e.textContent = msg || ''; e.style.display = msg ? 'block' : 'none'; }
+  function failMsg(e) { return (e && e.message) ? e.message.replace(/^Error:\s*/, '') : String(e); }
+
+  function apiUrl() {
+    try {
+      var host = location.hostname;
+      if (host === 'localhost' || host === '127.0.0.1') {
+        var q = new URLSearchParams(location.search).get('api') || '';
+        if (/^http:\/\/(127\.0\.0\.1|localhost):\d+\/exec$/.test(q)) return q;
+      }
+    } catch (e) {}
+    return LIVE_API;
+  }
+
+  function callApi(action, args) {
+    return fetch(apiUrl(), {
+      method: 'POST',
+      mode: 'cors',
+      credentials: 'omit',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: action, args: args || [] })
+    }).then(function (res) {
+      return res.text().then(function (text) {
+        var data;
+        try { data = JSON.parse(text); }
+        catch (e) {
+          throw new Error('The booking service returned an unexpected response.');
+        }
+        if (!data || typeof data !== 'object') throw new Error('The booking service returned an unexpected response.');
+        if (data.ok === false) throw new Error(data.error || 'Request failed.');
+        if (data.ok !== true || !Object.prototype.hasOwnProperty.call(data, 'result')) {
+          throw new Error('The booking service returned an unexpected response.');
+        }
+        return data.result;
+      });
+    }, function () {
+      throw new Error('Could not reach the booking service. Check your connection and try again.');
+    });
+  }
+
+  var PRICES = {
+    'In-home': { chip: '$100 first hr, then $30/hr', note: 'In-home visit: $100 for the first hour, then $30 per extra hour.' },
+    'Drop-off': { chip: '$75 first hr, then $15/hr', note: 'Drop-off: $75 for the first hour, then $15 per extra hour.' },
+    'Remote': { chip: '$50/hr', note: 'Remote support: $50 per hour.' }
+  };
+
+  function chips(containerId, items, onPick) {
+    var box = $(containerId);
+    box.innerHTML = '';
+    items.forEach(function (name) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.textContent = name;
+      if (containerId === 'services' && PRICES[name]) {
+        var sm = document.createElement('span');
+        sm.textContent = PRICES[name].chip;
+        sm.style.cssText = 'display:block;font-size:12px;font-weight:400;opacity:.8;margin-top:2px';
+        b.appendChild(sm);
+      }
+      b.addEventListener('click', function () {
+        Array.prototype.forEach.call(box.children, function (c) { c.classList.remove('on'); });
+        b.classList.add('on');
+        onPick(name);
+      });
+      box.appendChild(b);
+    });
+  }
+
+  callApi('publicGetConfig', []).then(function (cfg) {
+    show($('loading'), false);
+    if (!cfg || !cfg.ok) {
+      $('closedMsg').textContent = (cfg && cfg.message) ? cfg.message : 'Sorry, online booking is not available right now. Please call or email us.';
+      show($('closed'), true);
+      return;
+    }
+    CONFIG = cfg;
+    $('biz').textContent = 'Book with ' + cfg.business;
+    chips('services', cfg.services, function (s) {
+      state.service = s;
+      $('priceNote').textContent = PRICES[s] ? PRICES[s].note : '';
+      var inHome = (s === 'In-home');
+      $('addrLabel').textContent = inHome ? 'Address where we should come' : 'Address (only if we are coming to you)';
+      $('addrHint').textContent = inHome ? '' : 'For a drop-off or remote visit you can leave this blank.';
+      show($('techCard'), true);
+      refreshSummary();
+    });
+    chips('techs', cfg.techs, function (t) {
+      state.tech = (t === 'No preference') ? 'any' : t;
+      state.date = ''; state.time = '';
+      loadSlots();
+    });
+    show($('form'), true);
+  }).catch(function (e) {
+    show($('loading'), false);
+    var m = failMsg(e);
+    if (/could not reach|unexpected response/i.test(m)) {
+      $('closedMsg').textContent = 'Sorry, online booking could not be reached. Please check your connection, or call or email us.';
+    } else {
+      $('closedMsg').textContent = 'Sorry, online booking is not available right now. Please call or email us.';
+    }
+    show($('closed'), true);
+  });
+
+  function loadSlots() {
+    show($('timeCard'), true); show($('detailCard'), false);
+    $('days').innerHTML = ''; $('slots').innerHTML = '';
+    $('slotStatus').textContent = 'Checking open times\u2026';
+    callApi('publicGetSlots', [state.tech]).then(function (r) {
+      slotDays = (r && r.days) || [];
+      if (!slotDays.length) {
+        $('slotStatus').textContent = 'No open times in the next ' + CONFIG.daysAhead + ' days for that choice. Try another technician, or contact us.';
+        return;
+      }
+      $('slotStatus').textContent = 'Times are Eastern Time. Pick a day:';
+      var box = $('days');
+      slotDays.forEach(function (d, i) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'chip day'; b.textContent = d.label;
+        b.addEventListener('click', function () {
+          Array.prototype.forEach.call(box.children, function (c) { c.classList.remove('on'); });
+          b.classList.add('on');
+          pickDay(i);
+        });
+        box.appendChild(b);
+      });
+    }).catch(function (e) {
+      var m = failMsg(e);
+      if (/could not reach|unexpected response/i.test(m)) {
+        $('slotStatus').textContent = 'Could not load times. Check your connection and try again.';
+      } else {
+        $('slotStatus').textContent = 'Could not load times: ' + m;
+      }
+    });
+  }
+
+  function pickDay(i) {
+    var d = slotDays[i];
+    state.date = d.date; state.dateLabel = d.label; state.time = '';
+    show($('detailCard'), false);
+    var box = $('slots');
+    box.innerHTML = '';
+    d.slots.forEach(function (s) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'slot'; b.textContent = s.label;
+      b.addEventListener('click', function () {
+        Array.prototype.forEach.call(box.children, function (c) { c.classList.remove('on'); });
+        b.classList.add('on');
+        state.time = s.t; state.timeLabel = s.label;
+        show($('detailCard'), true);
+        refreshSummary();
+        setTimeout(function () { $('name').focus(); }, 50);
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function refreshSummary() {
+    var el = $('summary');
+    if (!state.time) { el.style.display = 'none'; return; }
+    var who = state.tech === 'any' ? 'whoever is free' : state.tech;
+    el.textContent = state.service + ' \u2022 ' + state.dateLabel + ' at ' + state.timeLabel + ' \u2022 with ' + who;
+    el.style.display = 'block';
+  }
+
+  $('problem').addEventListener('input', function () { $('count').textContent = $('problem').value.length; });
+
+  $('submit').addEventListener('click', function () {
+    if (busy) return;
+    showErr('');
+    var p = {
+      service: state.service, tech: state.tech, date: state.date, time: state.time,
+      name: $('name').value, phone: $('phone').value, email: $('email').value,
+      address: $('address').value, problem: $('problem').value,
+      website: $('website').value, ms: Date.now() - loadedAt
+    };
+    if (!p.service || !p.tech || !p.date || !p.time) { showErr('Please pick a service, a technician, a day and a time.'); return; }
+    if (p.name.trim().length < 2) { showErr('Please enter your name.'); return; }
+    if (p.phone.replace(/\D/g, '').length < 10) { showErr('Please enter a 10-digit phone number.'); return; }
+    if (p.email.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email.trim())) { showErr('That email address does not look right.'); return; }
+    if (p.service === 'In-home' && p.address.trim().length < 5) { showErr('Please enter the address where we should come.'); return; }
+    if (p.problem.trim().length < 3) { showErr('Please tell us briefly what is wrong.'); return; }
+    busy = true; $('submit').disabled = true; $('submit').textContent = 'Booking\u2026';
+    callApi('publicBook', [p]).then(function (r) {
+      busy = false; $('submit').disabled = false; $('submit').textContent = 'Book this appointment';
+      if (r && r.trap) { showDone({ when: state.dateLabel + ' at ' + state.timeLabel, service: state.service, tech: state.tech, emailed: false }); return; }
+      if (!r || r.ok === false) { showErr((r && r.message) || 'Sorry, that booking did not go through. Please try again.'); return; }
+      showDone(r);
+    }).catch(function (e) {
+      busy = false; $('submit').disabled = false; $('submit').textContent = 'Book this appointment';
+      var m = failMsg(e);
+      if (/could not reach|unexpected response/i.test(m)) m = 'Could not reach the booking service. Check your connection and try again.';
+      showErr(m);
+      if (/just taken|no longer available/i.test(m)) { loadSlots(); }
+    });
+  });
+
+  function row(a, b) {
+    var d = document.createElement('div'); d.className = 'row';
+    var x = document.createElement('span'); x.textContent = a;
+    var y = document.createElement('span'); y.textContent = b; y.style.fontWeight = '600'; y.style.textAlign = 'right';
+    d.appendChild(x); d.appendChild(y); return d;
+  }
+
+  function showDone(r) {
+    show($('form'), false); show($('done'), true);
+    var box = $('doneRows'); box.innerHTML = '';
+    box.appendChild(row('When', r.when));
+    box.appendChild(row('Service', r.service));
+    if (r.tech) box.appendChild(row('Technician', r.tech));
+    $('doneNote').textContent = r.emailed
+      ? 'We emailed you a confirmation. To change or cancel, reply to that email.'
+      : 'We will see you then. To change or cancel, please contact us.';
+    window.scrollTo(0, 0);
+  }
+
+  $('again').addEventListener('click', function () { window.location.reload(); });
+</script>
+<script>
+// Tell the website (johnspcrepair.net) how tall the form is so its iframe fits without blank space.
+(function () {
+  var last = 0;
+  function send() {
+    var h = 0, kids = document.body.children;
+    for (var i = 0; i < kids.length; i++) {
+      if (kids[i].tagName === 'SCRIPT') continue;
+      var r = kids[i].getBoundingClientRect();
+      h = Math.max(h, r.bottom + (window.pageYOffset || 0));
+    }
+    h = Math.ceil(h + 24);
+    if (Math.abs(h - last) < 4) return;
+    last = h;
+    try { window.top.postMessage({ type: 'jpr-height', height: h }, '*'); } catch (e) {}
+  }
+  if (window.ResizeObserver) new ResizeObserver(send).observe(document.body);
+  window.addEventListener('load', send);
+  setInterval(send, 1000);
+})();
+</script>
+</body>
+</html>
