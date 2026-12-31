@@ -4,7 +4,7 @@
  * site root and under a subpath such as GitHub Pages /jpr-staff-pwa/.
  * Bump CACHE when a shell file changes so open phones pick up the new files.
  */
-var CACHE = 'jpr-staff-shell-v4';
+var CACHE = 'jpr-staff-shell-v5';
 var RELATIVE = [
   './',
   'index.html',
@@ -26,8 +26,20 @@ var SHELL = RELATIVE.map(shellUrl);
 var SHELL_SET = {};
 SHELL.forEach(function (href) { SHELL_SET[href] = true; });
 
+// The staff worker's scope is the whole GitHub Pages site (/jpr-staff-pwa/),
+// so it also sees the customer booking page at /book/. That page is not part
+// of the staff shell. Leave those requests to the network.
+function isBookingRequest(url) {
+  var scopePath = '/';
+  try { scopePath = new URL(self.registration.scope).pathname; } catch (e) {}
+  if (scopePath.charAt(scopePath.length - 1) !== '/') scopePath += '/';
+  var book = scopePath + 'book';
+  return url.pathname === book || url.pathname.indexOf(book + '/') === 0;
+}
+
 function shellHref(url) {
   if (url.origin !== self.location.origin) return '';
+  if (isBookingRequest(url)) return '';
   var bare = url.origin + url.pathname;
   if (SHELL_SET[bare]) return bare;
   var scope = new URL(self.registration.scope);
@@ -64,6 +76,7 @@ self.addEventListener('fetch', function (event) {
   var url;
   try { url = new URL(req.url); } catch (e) { return; }
   if (url.origin !== self.location.origin) return;
+  if (isBookingRequest(url)) return;
   var key = shellHref(url);
   if (!key) return;
   event.respondWith(

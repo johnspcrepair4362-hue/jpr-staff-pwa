@@ -1,13 +1,13 @@
 # Apps Script changes for JPR Staff
 
-The phone app does not replace the sheet. It calls the same staff functions (`staffLogin`, `staffLogout`, `staffChangePin`, `staffGetFormData`, `staffCheckCustomer`, `staffSaveCustomer`, `staffSaveAppointment`) through a new `doPost`.
+The phone app does not replace the sheet. It calls the same staff functions (`staffLogin`, `staffLogout`, `staffChangePin`, `staffGetFormData`, `staffCheckCustomer`, `staffSaveCustomer`, `staffSaveAppointment`) through `doPost`. The customer booking page calls `publicGetConfig`, `publicGetSlots`, and `publicBook` through that same `doPost`. Those three functions stay in `Web.gs` and are unchanged.
 
 ## Files
 
 | File | What to do |
 | --- | --- |
-| `Api.gs` | **Add** this file. Paste the whole file into the Apps Script editor (File > New > Script, name it `Api`). |
-| `Web.gs` | **Do not edit.** `doGet` stays here and keeps serving `?page=staff` and the public booking page. |
+| `Api.gs` | **Replace** the existing `Api.gs` with this file. Paste the whole file into the Apps Script editor. |
+| `Web.gs` | **Do not edit.** `doGet` stays here and keeps serving `Public.html` as a fallback, and `?page=staff`. |
 | `StaffAuth.gs` | **Do not edit.** |
 | `Code.gs` | **Do not edit.** |
 | `appsscript.json` | **Do not edit.** It already says execute as the deploying user and access `ANYONE_ANONYMOUS`. |
@@ -79,6 +79,6 @@ Two kinds of result, both HTTP 200:
 
 `result` is exactly the value the existing function already returns. `Api.gs` does not change those functions.
 
-Allowed `action` names are only the seven `staff*` functions listed above. Anything else, including other global functions, comes back as `{"ok":false,"error":"Unknown action."}`.
+Allowed `action` names are the seven `staff*` functions and the three public booking functions (`publicGetConfig`, `publicGetSlots`, `publicBook`). Anything else, including other global functions, comes back as `{"ok":false,"error":"Unknown action."}`. `publicBook` still applies the honeypot, the timing check, and the rate limits in `Web.gs`.
 
 The session token from `staffLogin` is what the phone stores. The PIN is not stored. Sessions still last up to 6 hours, same as before, and a PIN change or reset still logs the old token out.

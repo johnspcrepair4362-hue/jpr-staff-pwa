@@ -6,6 +6,8 @@ The sheet and the existing staff functions stay the backend. The app calls them 
 
 The published app is the `web/` folder. `apps-script/` is the file to paste into the Apps Script editor. It is not served as part of the phone app.
 
+The customer booking page is `web/book/index.html`, published at `/jpr-staff-pwa/book/`. It calls the same Apps Script deployment with `publicGetConfig`, `publicGetSlots`, and `publicBook`. Those calls omit Google cookies, so a visitor signed in to several Google accounts does not hit the `/macros/u/1/` error. The staff service worker ignores `/book/` and does not cache that page.
+
 ## Backend URL
 
 One constant, in `web/config.js`:
@@ -22,4 +24,4 @@ The session token from `staffLogin` is kept in `localStorage` (`jprStaffToken`).
 
 ## Paths
 
-Styles, scripts, the manifest, and the service worker use relative URLs. `start_url` and `scope` are `./`, resolved from the manifest. The same files work at a site root and under a subpath.
+Styles, scripts, the manifest, and the service worker use relative URLs. The staff manifest `start_url` and `scope` are `/jpr-staff-pwa/`. The booking page is a separate path under that folder and is not controlled as a staff app page: the service worker returns those requests to the network.
